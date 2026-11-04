@@ -1,0 +1,27 @@
+---
+page_title: "Provider: Miget"
+description: |-
+  Manage Miget PaaS resources, projects, apps, add-ons, services and buckets.
+---
+
+# Miget Provider
+
+Manage Miget PaaS resources, projects, apps, add-ons, services and buckets with Terraform or OpenTofu.
+
+Supported versions: Terraform 1.5 or later and OpenTofu 1.6 or later. Moving state between the `miget` and `lyngbak` providers needs Terraform 1.8 or later; see the [switching guide](guides/switching-between-lyngbak-and-miget).
+
+## Example Usage
+
+{{ tffile "examples/provider/provider.tf" }}
+
+The API token and workspace can also come from the `MIGET_API_TOKEN` and `MIGET_WORKSPACE_ID` environment variables, and the API URL from `MIGET_API_URL`.
+
+Notes that apply across resources:
+
+- `miget_ssh_key` needs a personal API token, not a workspace-scoped one.
+- Attributes that collect child objects inline on an app or project (`env`, `secret_files`, `domains`, `ports`, `cronjobs`) must not be combined with the matching child resources for the same object.
+- An app must listen on port 5000, which receives public traffic.
+- Add-on connection variables are managed by the platform and cannot be managed as environment variables.
+- Creating a compute resource on a paid plan can fail with a checkout link or a pending order. Complete the payment, then bring the resource under management with `terraform import`.
+
+{{ .SchemaMarkdown | trimspace }}

@@ -1,0 +1,1 @@
+terraform import miget_container_registry_credential.ghcr 00000000-0000-0000-0000-000000000000

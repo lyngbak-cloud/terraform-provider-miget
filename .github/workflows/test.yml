@@ -1,0 +1,53 @@
+name: test
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      acceptance:
+        description: Run acceptance tests
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: actions/checkout v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: actions/setup-go v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version-file: go.mod
+      - name: hashicorp/setup-terraform v3
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: 1.9.8
+          terraform_wrapper: false
+      - run: go vet ./...
+      - run: go test ./...
+      - run: make docs
+      - run: test -z "$(git status --porcelain docs)"
+  acceptance:
+    if: github.event_name == 'workflow_dispatch' && inputs.acceptance
+    needs: unit
+    runs-on: ubuntu-latest
+    env:
+      MIGET_API_TOKEN: ${{ secrets.MIGET_API_TOKEN }}
+      MIGET_WORKSPACE_ID: ${{ secrets.MIGET_WORKSPACE_ID }}
+      MIGET_API_URL: ${{ secrets.MIGET_API_URL }}
+      MIGET_ACC_RESOURCE_ID: ${{ secrets.MIGET_ACC_RESOURCE_ID }}
+    steps:
+      - name: actions/checkout v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: actions/setup-go v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version-file: go.mod
+      - run: make tools
+      - run: make testacc
