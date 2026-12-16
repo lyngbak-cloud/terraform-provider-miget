@@ -53,7 +53,8 @@ func appDomainSchema() schema.Schema {
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
-				MarkdownDescription: "Domain name. Changing it updates the domain in place.",
+				MarkdownDescription: "Domain name. Changing it replaces the domain.",
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"dns_target": schema.StringAttribute{
 				Computed:            true,
@@ -186,24 +187,11 @@ func (r *appDomainResource) Read(ctx context.Context, req resource.ReadRequest, 
 }
 
 func (r *appDomainResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var plan, state appDomainModel
+	var plan appDomainModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	app, uuid, err := r.ids(state.ID.ValueString())
-	if err != nil {
-		resp.Diagnostics.AddError("Unable to update app domain", err.Error())
-		return
-	}
-	updated, err := r.client.Domains.Update(ctx, app, uuid, plan.Name.ValueString())
-	if err != nil {
-		resp.Diagnostics.Append(diagFromError("Unable to update app domain", err)...)
-		return
-	}
-	plan.ID = state.ID
-	plan.fill(updated)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 

@@ -31,7 +31,7 @@ func TestAppChildSchemas(t *testing.T) {
 	}{
 		{"env_var", appEnvVarSchema(), "value", []string{"app_id", "key"}, "env", newAppEnvVarResource("lyngbak").(resource.ResourceWithImportState)},
 		{"secret_file", appSecretFileSchema(), "text", []string{"app_id", "filename"}, "secret_files", newAppSecretFileResource("lyngbak").(resource.ResourceWithImportState)},
-		{"domain", appDomainSchema(), "", []string{"app_id"}, "domains", newAppDomainResource("lyngbak").(resource.ResourceWithImportState)},
+		{"domain", appDomainSchema(), "", []string{"app_id", "name"}, "domains", newAppDomainResource("lyngbak").(resource.ResourceWithImportState)},
 		{"port", appPortSchema(), "", []string{"app_id", "internal_port", "protocol"}, "ports", newAppPortResource("lyngbak").(resource.ResourceWithImportState)},
 		{"cronjob", appCronjobSchema(), "", []string{"app_id", "schedule"}, "cronjobs", newAppCronjobResource("lyngbak").(resource.ResourceWithImportState)},
 	}

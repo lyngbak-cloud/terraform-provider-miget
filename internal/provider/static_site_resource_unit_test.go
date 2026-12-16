@@ -297,7 +297,11 @@ func (f *fakeStaticAPI) handleDomain(w http.ResponseWriter, r *http.Request, id 
 				} `json:"domain"`
 			}
 			_ = json.NewDecoder(r.Body).Decode(&in)
-			d["name"] = in.Domain.Name
+			if in.Domain.Name != d["name"] {
+				w.WriteHeader(http.StatusUnprocessableEntity)
+				fmt.Fprint(w, `{"error":"Name cannot be changed. Add the new domain, then delete this one."}`)
+				return
+			}
 			f.write(w, f.domainBody(d))
 		default:
 			f.write(w, f.domainBody(d))
@@ -679,8 +683,11 @@ func TestUnitStaticSiteDomain_lifecycle(t *testing.T) {
 			{ResourceName: addr, ImportState: true, ImportStateVerify: true, ImportStateId: "site1/d1"},
 			{
 				Config:           f.domainConfig("news.example.com"),
-				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(addr, plancheck.ResourceActionUpdate)}},
-				Check:            resource.TestCheckResourceAttr(addr, "name", "news.example.com"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(addr, plancheck.ResourceActionReplace)}},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(addr, "id", "site1/d2"),
+					resource.TestCheckResourceAttr(addr, "name", "news.example.com"),
+				),
 			},
 		},
 	})

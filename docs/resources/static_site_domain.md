@@ -43,7 +43,7 @@ resource "miget_static_site_domain" "www" {
 
 ### Required
 
-- `name` (String) Domain name. Changing it updates the domain in place.
+- `name` (String) Domain name. Changing it replaces the domain.
 - `static_site_id` (String) Static site UUID. Changing it replaces the domain.
 
 ### Read-Only

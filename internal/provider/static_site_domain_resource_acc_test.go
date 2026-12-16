@@ -47,7 +47,7 @@ func TestAccStaticSiteDomain_basic(t *testing.T) {
 			{
 				Config: staticSiteDomainConfig(name, second),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(addr, plancheck.ResourceActionUpdate)},
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(addr, plancheck.ResourceActionReplace)},
 				},
 				Check: resource.TestCheckResourceAttr(addr, "name", second),
 			},

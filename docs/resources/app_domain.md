@@ -47,7 +47,7 @@ resource "miget_app_domain" "www" {
 ### Required
 
 - `app_id` (String) App UUID. Changing it replaces the domain.
-- `name` (String) Domain name. Changing it updates the domain in place.
+- `name` (String) Domain name. Changing it replaces the domain.
 
 ### Read-Only
 

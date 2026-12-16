@@ -51,7 +51,8 @@ func staticSiteDomainSchema() schema.Schema {
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
-				MarkdownDescription: "Domain name. Changing it updates the domain in place.",
+				MarkdownDescription: "Domain name. Changing it replaces the domain.",
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"dns_target": schema.StringAttribute{
 				Computed:            true,
@@ -149,24 +150,11 @@ func (r *staticSiteDomainResource) Read(ctx context.Context, req resource.ReadRe
 }
 
 func (r *staticSiteDomainResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var plan, state staticSiteDomainModel
+	var plan staticSiteDomainModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	site, uuid, err := r.ids(state.ID.ValueString())
-	if err != nil {
-		resp.Diagnostics.AddError("Unable to update static site domain", err.Error())
-		return
-	}
-	updated, err := r.client.StaticSites.UpdateDomain(ctx, site, uuid, plan.Name.ValueString())
-	if err != nil {
-		resp.Diagnostics.Append(diagFromError("Unable to update static site domain", err)...)
-		return
-	}
-	plan.ID = state.ID
-	plan.fill(updated)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 

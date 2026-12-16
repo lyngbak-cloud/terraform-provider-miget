@@ -38,7 +38,7 @@ func TestStaticSiteDomainSchema(t *testing.T) {
 	}
 	checkResourceDescriptions(t, "", s.Attributes)
 	got := replacedAttributes(s)
-	want := []string{"static_site_id"}
+	want := []string{"name", "static_site_id"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("RequiresReplace attributes = %v, want %v", got, want)
 	}
