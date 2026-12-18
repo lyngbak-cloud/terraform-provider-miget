@@ -68,8 +68,8 @@ func resourceSchema() schema.Schema {
 			},
 			"region_code": schema.StringAttribute{
 				Required:            true,
-				MarkdownDescription: "Region code, for example `eu-east-1`. Changing it replaces the resource, which deletes every app, service and bucket on it.",
-				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				MarkdownDescription: "Region code, for example `eu`; the long code, such as `eu-east-1`, works too. Changing it to another region replaces the resource, which deletes every app, service and bucket on it.",
+				PlanModifiers:       []planmodifier.String{requiresReplaceIfOtherRegion()},
 			},
 			"components": schema.ListNestedAttribute{
 				Optional:            true,
@@ -120,7 +120,7 @@ func (r *resourceResource) MoveState(context.Context) []resource.StateMover {
 func resourceFromAPI(ctx context.Context, m *resourceModel, in *lyngbak.Resource, imported bool) {
 	m.ID = types.StringValue(in.UUID)
 	m.PlanCodeName = types.StringValue(in.Plan.CodeName)
-	m.RegionCode = types.StringValue(in.RegionCode)
+	m.RegionCode = keepRegion(m.RegionCode, in.RegionCode)
 	m.Name = types.StringValue(in.Name)
 	m.State = types.StringValue(in.State)
 	m.TotalRAMSize = types.Float64Value(in.TotalRAMSize)

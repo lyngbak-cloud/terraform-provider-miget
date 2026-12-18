@@ -15,7 +15,7 @@ Attaches an app, add-on or service to a subnet of a Miget VPC, giving the worklo
 ```terraform
 resource "miget_vpc" "main" {
   name        = "main"
-  region_code = "eu-east-1"
+  region_code = "eu"
   cidr_v4     = "10.224.0.0/16"
 }
 

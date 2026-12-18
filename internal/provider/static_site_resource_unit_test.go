@@ -110,10 +110,7 @@ func (f *fakeStaticAPI) handle(w http.ResponseWriter, r *http.Request) {
 		if source == "sftp" {
 			f.config["sftp_endpoint"] = fmt.Sprintf("%s@ssh.example.test", f.createRequest["name"])
 		}
-		region := "eu-east-1"
-		if v, ok := f.createRequest["region"]; ok {
-			region = v.(string)
-		}
+		region := "eu"
 		f.site = map[string]any{
 			"uuid": "site1", "name": f.createRequest["name"], "label": f.createRequest["label"], "state": "pending",
 			"url": fmt.Sprintf("https://%s.static.example.test", f.createRequest["name"]), "region": region, "project_id": f.createRequest["project_id"],
@@ -349,7 +346,7 @@ func TestUnitStaticSite_zip(t *testing.T) {
 					resource.TestCheckResourceAttr(addr, "id", "site1"),
 					resource.TestCheckResourceAttr(addr, "name", "docs"),
 					resource.TestCheckResourceAttr(addr, "state", "assigned"),
-					resource.TestCheckResourceAttr(addr, "region", "eu-east-1"),
+					resource.TestCheckResourceAttr(addr, "region", "eu"),
 					resource.TestCheckResourceAttr(addr, "url", "https://docs.static.example.test"),
 					resource.TestCheckResourceAttr(addr, "deployment.source_type", "zip"),
 					resource.TestCheckResourceAttr(addr, "deployment.generator", "auto"),

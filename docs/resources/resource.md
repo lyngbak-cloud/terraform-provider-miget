@@ -15,7 +15,7 @@ Manages a Miget compute resource: a plan in a region with optional extra compone
 ```terraform
 resource "miget_resource" "main" {
   plan_code_name = "hobby-1c-1g"
-  region_code    = "eu-east-1"
+  region_code    = "eu"
   labels         = ["production"]
 }
 ```
@@ -26,7 +26,7 @@ resource "miget_resource" "main" {
 ### Required
 
 - `plan_code_name` (String) Plan code name, for example `miget_hobby_0`. Changing it updates the resource in place.
-- `region_code` (String) Region code, for example `eu-east-1`. Changing it replaces the resource, which deletes every app, service and bucket on it.
+- `region_code` (String) Region code, for example `eu`; the long code, such as `eu-east-1`, works too. Changing it to another region replaces the resource, which deletes every app, service and bucket on it.
 
 ### Optional
 

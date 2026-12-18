@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/lyngbak-cloud/lyngbak-go"
 )
@@ -35,7 +34,7 @@ func TestResourceSchema(t *testing.T) {
 	if !ok {
 		t.Fatal("region_code is not a string attribute")
 	}
-	want := stringplanmodifier.RequiresReplace()
+	want := requiresReplaceIfOtherRegion()
 	found := false
 	for _, m := range region.PlanModifiers {
 		if m.Description(ctx) == want.Description(ctx) {

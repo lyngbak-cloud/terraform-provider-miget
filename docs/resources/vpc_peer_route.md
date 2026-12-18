@@ -15,7 +15,7 @@ Routes an IPv4 range that lives behind a VPN gateway into a Miget VPC. Only `clo
 ```terraform
 resource "miget_vpc" "main" {
   name        = "main"
-  region_code = "eu-east-1"
+  region_code = "eu"
   cidr_v4     = "10.224.0.0/16"
 }
 

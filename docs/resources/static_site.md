@@ -59,7 +59,7 @@ resource "miget_static_site" "uploads" {
 ### Optional
 
 - `build_env` (Map of String, Sensitive) Build-time environment variables, exposed to the build as `BUILD_VAR_<key>`. Authoritative when set: keys not listed are removed; removing the attribute leaves the variables on the site unchanged. Changes are applied in place and take effect on the next build.
-- `region` (String) Region code where the content is stored. The API defaults it to `eu-east-1`, currently the only supported region; serving is not region-bound. Changing it replaces the site.
+- `region` (String) Region code where the content is stored. The API defaults it to `eu`, currently the only supported region; serving is not region-bound. Changing it to another region replaces the site.
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
 
 ### Read-Only

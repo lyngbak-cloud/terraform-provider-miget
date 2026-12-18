@@ -16,7 +16,7 @@ Manages a Miget VPC: a private network in one region. The API creates a subnet n
 resource "miget_vpc" "main" {
   name        = "main"
   label       = "Main network"
-  region_code = "eu-east-1"
+  region_code = "eu"
   cidr_v4     = "10.224.0.0/16"
 }
 ```
@@ -26,7 +26,7 @@ resource "miget_vpc" "main" {
 
 ### Required
 
-- `region_code` (String) Region code, for example `eu-east-1`. A VPC cannot span regions. Changing it replaces the VPC.
+- `region_code` (String) Region code, for example `eu`; the long code, such as `eu-east-1`, works too. A VPC cannot span regions. Changing it to another region replaces the VPC.
 
 ### Optional
 

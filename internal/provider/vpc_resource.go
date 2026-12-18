@@ -109,8 +109,8 @@ func vpcSchema() schema.Schema {
 			},
 			"region_code": schema.StringAttribute{
 				Required:            true,
-				MarkdownDescription: "Region code, for example `eu-east-1`. A VPC cannot span regions. Changing it replaces the VPC.",
-				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				MarkdownDescription: "Region code, for example `eu`; the long code, such as `eu-east-1`, works too. A VPC cannot span regions. Changing it to another region replaces the VPC.",
+				PlanModifiers:       []planmodifier.String{requiresReplaceIfOtherRegion()},
 			},
 			"cidr_v4": schema.StringAttribute{
 				Optional:            true,
@@ -163,7 +163,7 @@ func (r *vpcResource) MoveState(context.Context) []resource.StateMover {
 func vpcRegionID(regions []lyngbak.Region, code string) (int64, error) {
 	codes := make([]string, 0, len(regions))
 	for _, r := range regions {
-		if r.Code == code {
+		if sameRegion(r.Code, code) {
 			return r.ID, nil
 		}
 		codes = append(codes, r.Code)
@@ -189,7 +189,7 @@ func vpcDefaultSubnetID(status string, subnets []lyngbak.VPCSubnet, prior types.
 func vpcFromAPI(m *vpcModel, in *lyngbak.VPC, imported bool) {
 	m.ID = types.StringValue(in.UUID)
 	m.Name = types.StringValue(in.Name)
-	m.RegionCode = types.StringValue(in.RegionCode)
+	m.RegionCode = keepRegion(m.RegionCode, in.RegionCode)
 	m.CIDRV4 = types.StringValue(in.CIDRV4)
 	m.CIDRV6 = types.StringPointerValue(in.CIDRV6)
 	m.Status = types.StringValue(in.Status)

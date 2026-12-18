@@ -15,7 +15,7 @@ Manages a subnet of a Miget VPC. Subnets cannot be changed in place: changing an
 ```terraform
 resource "miget_vpc" "main" {
   name        = "main"
-  region_code = "eu-east-1"
+  region_code = "eu"
   cidr_v4     = "10.224.0.0/16"
 }
 

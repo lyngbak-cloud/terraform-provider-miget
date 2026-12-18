@@ -129,8 +129,8 @@ func staticSiteSchema() schema.Schema {
 			"region": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
-				MarkdownDescription: "Region code where the content is stored. The API defaults it to `eu-east-1`, currently the only supported region; serving is not region-bound. Changing it replaces the site.",
-				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown(), stringplanmodifier.RequiresReplaceIfConfigured()},
+				MarkdownDescription: "Region code where the content is stored. The API defaults it to `eu`, currently the only supported region; serving is not region-bound. Changing it to another region replaces the site.",
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown(), requiresReplaceIfOtherRegion()},
 			},
 			"deployment": schema.SingleNestedAttribute{
 				Required:            true,
@@ -208,7 +208,11 @@ func (m *staticSiteModel) fill(s *lyngbak.StaticSite) {
 	m.Name = types.StringValue(s.Name)
 	m.Label = types.StringValue(s.Label)
 	m.ProjectID = types.StringPointerValue(s.ProjectID)
+	prior := m.Region
 	m.Region = types.StringPointerValue(s.Region)
+	if s.Region != nil {
+		m.Region = keepRegion(prior, *s.Region)
+	}
 	m.State = types.StringValue(s.State)
 	m.URL = types.StringPointerValue(s.URL)
 	m.BucketName, m.GitSSHURL, m.SFTPUsername, m.SFTPEndpoint = types.StringNull(), types.StringNull(), types.StringNull(), types.StringNull()

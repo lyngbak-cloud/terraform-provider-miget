@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/lyngbak-cloud/terraform-provider-lyngbak/internal/acctest"
 )
@@ -154,7 +155,7 @@ func (f *componentFake) planName() string {
 
 func (f *componentFake) body() string {
 	b, _ := json.Marshal(map[string]any{
-		"uuid": "r1", "name": "n", "state": "active", "region_code": "eu-east-1",
+		"uuid": "r1", "name": "n", "state": "active", "region_code": "eu",
 		"plan":                 map[string]any{"code_name": f.planName()},
 		"component_quantities": f.components,
 	})
@@ -280,6 +281,31 @@ func TestUnitResource_unmanagedComponentsPreservedOnPlanChange(t *testing.T) {
 					return nil
 				},
 			},
+		},
+	})
+}
+
+func TestUnitResource_respellingRegionKeepsResource(t *testing.T) {
+	f := newComponentFake()
+	defer f.server.Close()
+	addr := "lyngbak_resource.t"
+	long := f.config("")
+	short := strings.Replace(long, `region_code    = "eu-east-1"`, `region_code    = "eu"`, 1)
+	inPlace := resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(addr, plancheck.ResourceActionUpdate)}}
+	notDeleted := func(*terraform.State) error {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		if f.deleted {
+			return fmt.Errorf("the resource was deleted")
+		}
+		return nil
+	}
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: long, Check: resource.TestCheckResourceAttr(addr, "region_code", "eu-east-1")},
+			{Config: short, ConfigPlanChecks: inPlace, Check: resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(addr, "region_code", "eu"), notDeleted)},
+			{Config: long, ConfigPlanChecks: inPlace, Check: resource.ComposeTestCheckFunc(resource.TestCheckResourceAttr(addr, "region_code", "eu-east-1"), notDeleted)},
 		},
 	})
 }

@@ -56,10 +56,12 @@ func TestVPCSchema(t *testing.T) {
 	checkResourceDescriptions(t, "", s.Attributes)
 	require(t, s.Blocks["timeouts"] != nil)
 	got := replacedAttributes(s)
-	want := []string{"cidr_v4", "cidr_v6", "name", "region_code"}
+	want := []string{"cidr_v4", "cidr_v6", "name"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("RequiresReplace attributes = %v, want %v", got, want)
 	}
+	region := s.Attributes["region_code"].(schema.StringAttribute)
+	require(t, len(region.PlanModifiers) == 1 && region.PlanModifiers[0].Description(ctx) == requiresReplaceIfOtherRegion().Description(ctx))
 	label := s.Attributes["label"].(schema.StringAttribute)
 	require(t, label.Optional && !label.Computed)
 	for _, name := range []string{"name", "cidr_v4", "cidr_v6"} {
@@ -109,6 +111,8 @@ func TestVPCRegionID(t *testing.T) {
 	regions := []lyngbak.Region{{ID: 1, Code: "eu-east-1"}, {ID: 7, Code: "us-west-2"}}
 	id, err := vpcRegionID(regions, "us-west-2")
 	require(t, err == nil && id == 7)
+	id, err = vpcRegionID(regions, "eu")
+	require(t, err == nil && id == 1)
 	_, err = vpcRegionID(regions, "mars-1")
 	if err == nil {
 		t.Fatal("expected an error for an unknown region code")
