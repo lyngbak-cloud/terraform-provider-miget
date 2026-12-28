@@ -26,6 +26,7 @@ func init() {
 	resource.AddTestSweepers("stacks", &resource.Sweeper{Name: "stacks", F: sweepStacks})
 	resource.AddTestSweepers("registry_credentials", &resource.Sweeper{Name: "registry_credentials", F: sweepRegistryCredentials})
 	resource.AddTestSweepers("webhooks", &resource.Sweeper{Name: "webhooks", F: sweepWebhooks})
+	resource.AddTestSweepers("log_receivers", &resource.Sweeper{Name: "log_receivers", F: sweepLogReceivers})
 	resource.AddTestSweepers("vpcs", &resource.Sweeper{Name: "vpcs", F: sweepVPCs})
 	resource.AddTestSweepers("projects", &resource.Sweeper{Name: "projects", F: sweepProjects, Dependencies: []string{"stacks", "vpcs", "apps", "services", "buckets", "static_sites"}})
 	resource.AddTestSweepers("resources", &resource.Sweeper{Name: "resources", F: sweepResources, Dependencies: []string{"stacks", "vpcs", "apps", "services", "buckets", "static_sites", "projects"}})
@@ -440,6 +441,32 @@ func sweepWebhooks(string) error {
 			items = append(items, sweepItem{"webhook", id, w.Name,
 				func(ctx context.Context) error { return c.Webhooks.Delete(ctx, id) },
 				func(ctx context.Context) error { _, err := c.Webhooks.Get(ctx, id); return err }})
+		}
+	}
+	return sweepAll(items)
+}
+
+func sweepLogReceivers(string) error {
+	if err := acctest.CheckDevTarget(); err != nil {
+		return err
+	}
+	c := acctest.EnvClient()
+	list, err := c.LogReceivers.List(context.Background())
+	if err != nil {
+		var apiErr *lyngbak.APIError
+		if errors.As(err, &apiErr) && apiErr.StatusCode == 403 {
+			log.Printf("[INFO] skipping log_receivers sweeper: %v", err)
+			return nil
+		}
+		return err
+	}
+	var items []sweepItem
+	for _, w := range list {
+		if strings.HasPrefix(w.Name, sweepPrefix) {
+			id := w.UUID
+			items = append(items, sweepItem{"log receiver", id, w.Name,
+				func(ctx context.Context) error { return c.LogReceivers.Delete(ctx, id) },
+				func(ctx context.Context) error { _, err := c.LogReceivers.Get(ctx, id); return err }})
 		}
 	}
 	return sweepAll(items)

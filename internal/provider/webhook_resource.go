@@ -2,12 +2,7 @@ package provider
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
-	"fmt"
 	"regexp"
-	"sort"
-	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -123,29 +118,6 @@ func (r *webhookResource) MoveState(context.Context) []resource.StateMover {
 	return moveFromTwin(r.providerType, r.suffix, webhookSchema(), 0)
 }
 
-func withValidationDetails(err error) error {
-	var apiErr *lyngbak.APIError
-	if !errors.As(err, &apiErr) || apiErr.StatusCode != 422 {
-		return err
-	}
-	var body struct {
-		Details map[string][]string `json:"details"`
-	}
-	if json.Unmarshal(apiErr.Body, &body) != nil || len(body.Details) == 0 {
-		return err
-	}
-	fields := make([]string, 0, len(body.Details))
-	for field := range body.Details {
-		fields = append(fields, field)
-	}
-	sort.Strings(fields)
-	parts := make([]string, len(fields))
-	for i, field := range fields {
-		parts[i] = field + " " + strings.Join(body.Details[field], ", ")
-	}
-	return fmt.Errorf("%w (%s)", err, strings.Join(parts, "; "))
-}
-
 func stringSetValues(s types.Set) []string {
 	out := []string{}
 	for _, v := range s.Elements() {
@@ -187,7 +159,7 @@ func (r *webhookResource) Create(ctx context.Context, req resource.CreateRequest
 		IncludeReviewApps: boolPtr(plan.IncludeReviewApps),
 	})
 	if err != nil {
-		resp.Diagnostics.Append(diagFromError("Unable to create webhook", withValidationDetails(err))...)
+		resp.Diagnostics.Append(diagFromError("Unable to create webhook", err)...)
 		return
 	}
 	plan.fill(&created.Webhook)
@@ -231,7 +203,7 @@ func (r *webhookResource) Update(ctx context.Context, req resource.UpdateRequest
 		IncludeReviewApps: boolPtr(plan.IncludeReviewApps),
 	})
 	if err != nil {
-		resp.Diagnostics.Append(diagFromUpdateError("Unable to update webhook", withValidationDetails(err))...)
+		resp.Diagnostics.Append(diagFromUpdateError("Unable to update webhook", err)...)
 		return
 	}
 	plan.fill(updated)

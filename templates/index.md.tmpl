@@ -19,6 +19,7 @@ The API token and workspace can also come from the `MIGET_API_TOKEN` and `MIGET_
 Notes that apply across resources:
 
 - `miget_ssh_key` needs a personal API token, not a workspace-scoped one.
+- `miget_log_receiver` and `miget_log_storage` need a personal API token with the `workspace:integrations` permission.
 - Attributes that collect child objects inline on an app or project (`env`, `secret_files`, `domains`, `ports`, `cronjobs`) must not be combined with the matching child resources for the same object.
 - An app must listen on port 5000, which receives public traffic.
 - Add-on connection variables are managed by the platform and cannot be managed as environment variables.

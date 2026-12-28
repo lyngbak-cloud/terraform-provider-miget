@@ -11,7 +11,7 @@ require (
 	github.com/hashicorp/terraform-plugin-go v0.31.0
 	github.com/hashicorp/terraform-plugin-log v0.11.0
 	github.com/hashicorp/terraform-plugin-testing v1.16.0
-	github.com/lyngbak-cloud/lyngbak-go v0.3.0
+	github.com/lyngbak-cloud/lyngbak-go v0.5.0
 	golang.org/x/crypto v0.50.0
 )
 

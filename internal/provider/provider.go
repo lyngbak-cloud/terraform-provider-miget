@@ -136,6 +136,8 @@ func (p *migetProvider) Resources(_ context.Context) []func() resource.Resource 
 		func() resource.Resource { return newStaticSiteDomainResource(p.providerType) },
 		func() resource.Resource { return newStackResource(p.providerType) },
 		func() resource.Resource { return newWebhookResource(p.providerType) },
+		func() resource.Resource { return newLogReceiverResource(p.providerType) },
+		func() resource.Resource { return newLogStorageResource(p.providerType) },
 		func() resource.Resource { return newAppPreviewEnvironmentsResource(p.providerType) },
 		func() resource.Resource { return newProjectRestrictionResource(p.providerType) },
 	}
